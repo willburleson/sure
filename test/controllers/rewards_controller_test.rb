@@ -74,7 +74,8 @@ class RewardsControllerTest < ActionDispatch::IntegrationTest
       post point_balances_url, params: { point_balance: { holder: "Pat", program: "other", custom_program: "Mystery", balance: "1" } }
     end
 
-    get rewards_url(holder: "Pat")
+    @family.reward_cards.create!(holder: "Sam", product: "chase_ink_premier", issuer: "chase", opened_on: Date.new(2026, 3, 17))
+    get rewards_url(holder: "points")
     assert_select "p", text: "Alaska Mileage Plan"
     assert_select "p", text: "12,345"
     assert_select "p", text: "$50.00"
