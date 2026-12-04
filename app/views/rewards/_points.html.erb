@@ -29,7 +29,7 @@
             <%= f.hidden_field :holder, value: estimate.holder %>
             <%= f.hidden_field :program, value: estimate.program %>
             <%= f.text_field :balance, inputmode: "decimal", required: true, placeholder: t("rewards.points.new_balance_placeholder"),
-                  aria: { label: t("rewards.points.new_balance", program: estimate.catalog_program&.name) },
+                  aria: { label: t("rewards.points.new_balance", program: estimate.catalog_program&.name || estimate.program) },
                   class: "flex-1 min-w-0 sm:flex-none sm:w-32 text-right text-sm px-2 py-1.5 rounded-md border border-secondary bg-container text-primary" %>
             <%= f.button t("rewards.points.save"), class: "shrink-0 text-xs font-medium px-3 py-1.5 rounded-md bg-container-inset hover:bg-container-inset-hover text-primary" %>
           <% end %>
@@ -40,10 +40,17 @@
 <% end %>
 
 <% unless compact %>
-  <%= form_with model: PointBalance.new, url: point_balances_path, class: "flex flex-wrap items-end gap-2 mt-3" do |f| %>
+  <%= form_with model: PointBalance.new, url: point_balances_path, class: "flex flex-wrap items-end gap-2 mt-3", data: { controller: "point-program" } do |f| %>
     <%= f.hidden_field :holder, value: holder.name %>
-    <%= f.select :program, RewardCard::Catalog.programs.values.map { |program| [ program.name, program.key ] }, {},
-          class: "text-sm px-2 py-1.5 rounded-md border border-secondary bg-container text-primary", aria: { label: t("rewards.points.program") } %>
+    <%= f.select :program, RewardCard::Catalog.programs.values.map { |program| [ program.name, program.key ] } + [ [ t("rewards.points.other"), "other" ] ], {},
+          class: "text-sm px-2 py-1.5 rounded-md border border-secondary bg-container text-primary", aria: { label: t("rewards.points.program") },
+          data: { point_program_target: "select", action: "point-program#toggle" } %>
+    <div class="flex flex-wrap items-end gap-2" style="display: none" data-point-program-target="custom">
+      <%= f.text_field :custom_program, placeholder: t("rewards.points.custom_program"), disabled: true,
+            class: "w-44 text-sm px-2 py-1.5 rounded-md border border-secondary bg-container text-primary", aria: { label: t("rewards.points.custom_program") } %>
+      <%= f.select :unit, [ [ t("rewards.points.unit_points"), "points" ], [ t("rewards.points.unit_cash"), "cash" ] ], {}, disabled: true,
+            class: "text-sm px-2 py-1.5 rounded-md border border-secondary bg-container text-primary", aria: { label: t("rewards.points.unit") } %>
+    </div>
     <%= f.text_field :balance, inputmode: "decimal", required: true, placeholder: t("rewards.points.balance"),
           class: "w-32 text-sm px-2 py-1.5 rounded-md border border-secondary bg-container text-primary", aria: { label: t("rewards.points.balance") } %>
     <%= f.button t("rewards.points.add_program"), class: "text-sm font-medium px-3 py-1.5 rounded-md bg-container-inset hover:bg-container-inset-hover text-primary" %>

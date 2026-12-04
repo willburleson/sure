@@ -23,7 +23,9 @@ sure.willburleson.com (deployed by the private `sure-oci` repo).
    (last entered balance + linked cards' spend since, at catalog earn rates). Balances are
    updated inline from either page. Tables `reward_cards` + `point_balances`; catalog, earn
    rates and rules in `config/reward_cards.yml`; logic in `app/models/reward_card/` and
-   `PointBalance::Estimator`. Personal data is imported from the private `sure-oci` repo
+   `PointBalance::Estimator`. A Points tab sums balances across holders; programs the catalog
+   doesn't list can be added by name ("Other…") as points or cash (`point_balances.unit`).
+   Personal data is imported from the private `sure-oci` repo
    (`cards/`), never committed here.
    "Best to get next" ranks eligible cards by current sign-up offer (actual points or cash,
    Rakuten and credits as extras) and orders applications when one bonus would block another

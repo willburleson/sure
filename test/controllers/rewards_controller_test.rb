@@ -19,7 +19,7 @@ class RewardsControllerTest < ActionDispatch::IntegrationTest
     get rewards_url(holder: "Pat")
     assert_response :success
     assert_select "a", text: "Sam"
-    assert_select "li a", text: /140,251 on/, count: 0   # points live on the Household tab
+    assert_select "li a", text: /140,251 on/, count: 0   # points live on the Points tab
     assert_select "th button[data-action=\"table-sort#sort\"]", minimum: 4
     assert_select ".line-through", count: 0
     assert_select "summary", text: /Capital One Venture X/
@@ -41,17 +41,43 @@ class RewardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#rewards-summary"
   end
 
-  test "household tab sums balances across holders" do
+  test "points tab sums balances across holders" do
     @family.reward_cards.create!(holder: "Pat", product: "capital_one_venture_x", issuer: "capital_one", opened_on: Date.new(2021, 11, 11))
     @family.reward_cards.create!(holder: "Sam", product: "capital_one_venture", issuer: "capital_one", opened_on: Date.new(2021, 7, 20))
     @family.point_balances.create!(holder: "Pat", program: "capital_one", balance: 1_000, as_of: Date.current)
     @family.point_balances.create!(holder: "Sam", program: "capital_one", balance: 500, as_of: Date.current)
 
-    get rewards_url(holder: "household")
+    get rewards_url(holder: "points")
     assert_response :success
+    assert_select "nav a[aria-current=page]", text: "Points"
     assert_select "p", text: "1,500"
     assert_select "h3", text: "Pat"
     assert_select "h3", text: "Sam"
+  end
+
+  test "adds a balance for a program not in the catalog, as points or cash" do
+    @family.reward_cards.create!(holder: "Pat", product: "capital_one_venture_x", issuer: "capital_one", opened_on: Date.new(2021, 11, 11))
+
+    post point_balances_url, params: { point_balance: { holder: "Pat", program: "other", custom_program: " Alaska Mileage Plan ", unit: "points", balance: "12,345" } }
+    custom = @family.point_balances.find_by!(program: "Alaska Mileage Plan")
+    assert_equal "points", custom.unit
+    refute custom.cash?
+
+    post point_balances_url, params: { point_balance: { holder: "Pat", program: "other", custom_program: "Bilt Cash", unit: "cash", balance: "$42.50" } }
+    assert @family.point_balances.find_by!(program: "Bilt Cash").cash?
+
+    # The inline update on the row sends only the name; the unit carries over.
+    post point_balances_url, params: { point_balance: { holder: "Pat", program: "Bilt Cash", balance: "50" } }
+    assert_equal %w[cash cash], @family.point_balances.where(program: "Bilt Cash").pluck(:unit)
+
+    assert_no_difference -> { @family.point_balances.count } do
+      post point_balances_url, params: { point_balance: { holder: "Pat", program: "other", custom_program: "Mystery", balance: "1" } }
+    end
+
+    get rewards_url(holder: "Pat")
+    assert_select "p", text: "Alaska Mileage Plan"
+    assert_select "p", text: "12,345"
+    assert_select "p", text: "$50.00"
   end
 
   test "closed cards are hidden until asked for, and cards missing details are listed" do

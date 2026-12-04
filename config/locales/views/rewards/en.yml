@@ -5,7 +5,7 @@ en:
       title: Cards & points
       add_card: Add card
       holders: Card holders
-      household: Household
+      household: Points
       five_24: Chase 5/24
       open_cards: Open cards
       total_cards: "%{count} total, %{closed} closed"
@@ -48,6 +48,11 @@ en:
       save: Save
       balance: Balance
       add_program: Add balance
+      other: Other…
+      custom_program: Program name
+      unit: Points or cash
+      unit_points: Points
+      unit_cash: Cash
     status:
       eligible: Eligible
       newly_eligible: Newly eligible
@@ -128,7 +133,7 @@ en:
       bonus_estimated: Estimated as 3 months after opening; set the real date on the card.
       bonus_hint: "~ = bonus date estimated as 3 months after opening. Open a card to set the real date; the 24/48-month rules count from it."
     household:
-      title: Household points
+      title: Combined
       hint: Each program's estimate summed across card holders.
       empty: No balances entered yet.
   reward_cards:

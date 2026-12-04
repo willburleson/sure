@@ -7,7 +7,7 @@ class PointBalance::Estimator
     def recorded = balance&.balance || 0
     def total = recorded + earned
     def catalog_program = RewardCard::Catalog.program(program)
-    def cash? = catalog_program&.cash?
+    def cash? = catalog_program ? catalog_program.cash? : balance&.cash?
   end
 
   attr_reader :family, :today

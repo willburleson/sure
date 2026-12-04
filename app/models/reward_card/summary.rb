@@ -49,16 +49,17 @@ class RewardCard::Summary
     holder_names.any?
   end
 
-  # Balances summed across holders, per program, for the Household tab.
-  HouseholdTotal = Data.define(:program, :total, :earned, :parts) do
+  # Balances summed across holders, per program, for the Points tab.
+  HouseholdTotal = Data.define(:program, :total, :earned, :parts, :cash) do
     def catalog_program = RewardCard::Catalog.program(program)
-    def cash? = catalog_program&.cash?
+    def cash? = cash
   end
 
   def household_totals
     holders.flat_map(&:estimates).select(&:balance).group_by(&:program).map do |program, estimates|
       HouseholdTotal.new(program: program, total: estimates.sum(&:total), earned: estimates.sum(&:earned),
-                         parts: estimates.map { |estimate| [ estimate.holder, estimate.total ] })
+                         parts: estimates.map { |estimate| [ estimate.holder, estimate.total ] },
+                         cash: estimates.any?(&:cash?))
     end.sort_by { |total| [ total.cash? ? 1 : 0, -total.total ] }
   end
 

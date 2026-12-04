@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1952,6 +1952,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_120000) do
     t.string "holder", null: false
     t.string "note"
     t.string "program", null: false
+    t.string "unit"
     t.datetime "updated_at", null: false
     t.index ["family_id", "holder", "program", "as_of"], name: "index_point_balances_on_family_holder_program_as_of"
     t.index ["family_id"], name: "index_point_balances_on_family_id"
